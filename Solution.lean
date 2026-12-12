@@ -56,8 +56,7 @@ theorem erdos_1148.variants.weaker : ∀ n, erdos_1148_weaker_prop n := by
   have key : ∀ k : ℕ, k ^ 2 ≤ n + 2 * u → (k ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n := by
     intro k hk
     have husqrt : (u : ℝ) ≤ Real.sqrt n := by
-      rw [Real.le_sqrt (Nat.cast_nonneg u)]
-      exact ⟨by exact_mod_cast hu2, Nat.cast_nonneg n⟩
+      exact Real.le_sqrt_of_sq_le (by exact_mod_cast hu2)
     have hcast : ((k ^ 2 : ℕ) : ℝ) ≤ n + 2 * u := by exact_mod_cast hk
     push_cast at hcast ⊢
     linarith
