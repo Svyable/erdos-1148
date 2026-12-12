@@ -1,6 +1,7 @@
 # yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
-# DRAFT — not submitted. Fill in repository/commit once Sven taps the
-# Palomar submission.
+# Not yet submitted; submission is Sven's click. Scope is the weaker
+# variant only; MainReduction.lean (main-problem residual) is not part
+# of this entry.
 version: "v0.4"
 
 project:
