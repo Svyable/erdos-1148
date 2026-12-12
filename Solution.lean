@@ -24,8 +24,6 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import Mathlib.Tactic.Linarith
-public import Mathlib.Tactic.NormCast
-public import Mathlib.Tactic.PushCast
 
 @[expose] public section
 
