@@ -44,42 +44,53 @@ def erdos_1148_weaker_prop (n : ℕ) : Prop :=
 theorem erdos_1148.variants.weaker : ∀ n, erdos_1148_weaker_prop n := by
   intro n
   set u := Nat.sqrt n with hu
-  have hu2 : u ^ 2 ≤ n := Nat.sqrt_le n
-  have hlt : n < (u + 1) ^ 2 := Nat.lt_succ_sqrt n
-  have hr : n - u ^ 2 ≤ 2 * u := by nlinarith
+  have hu2 : u ^ 2 ≤ n := by
+    rw [hu, pow_two]; exact Nat.sqrt_le n
+  have hlt : n < (u + 1) ^ 2 := by
+    have h := Nat.lt_succ_sqrt n
+    rw [← hu] at h
+    have hexp : (u + 1) ^ 2 = (u + 1) * (u + 1) := by ring
+    omega
+  have hexp : (u + 1) ^ 2 = u ^ 2 + 2 * u + 1 := by ring
+  have hr : n - u ^ 2 ≤ 2 * u := by omega
   -- A natural bound `k ^ 2 ≤ n + 2 * u` gives the real bound, since `u ≤ √n`.
   have key : ∀ k : ℕ, k ^ 2 ≤ n + 2 * u → (k ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n := by
     intro k hk
     have husqrt : (u : ℝ) ≤ Real.sqrt n := by
-      rw [Real.le_sqrt (Nat.cast_nonneg u)]
+      rw [Real.le_sqrt (by exact_mod_cast Nat.zero_le n)]
       exact_mod_cast hu2
     have hcast : ((k ^ 2 : ℕ) : ℝ) ≤ n + 2 * u := by exact_mod_cast hk
     push_cast at hcast ⊢
     linarith
+  have sq_le_of_le : ∀ {a : ℕ}, a ≤ u → a ^ 2 ≤ n + 2 * u := by
+    intro a ha
+    have h : a ^ 2 ≤ u ^ 2 := Nat.pow_le_pow_left ha 2
+    omega
   rcases Nat.even_or_odd (n - u ^ 2) with hev | hod
   · rcases eq_or_ne (n - u ^ 2) 0 with h0 | h0
     · refine ⟨u, 0, 0, ?_, key u (by omega), key 0 (by simp), key 0 (by simp)⟩
       omega
     · obtain ⟨k, hk⟩ := hev
       -- `n - u^2 = 2k` with `k ≥ 1`; take `x = u+1`, `y = u-k`, `z = u-k+1`.
+      have hn : n = u ^ 2 + 2 * k := by omega
       have hk1 : 1 ≤ k := by omega
       have hku : k ≤ u := by omega
       refine ⟨u + 1, u - k, u - k + 1, ?_, key _ ?_, key _ ?_, key _ ?_⟩
-      · have h : n + (u - k + 1) ^ 2 = (u + 1) ^ 2 + (u - k) ^ 2 := by
-          nlinarith [show (n : ℤ) = u ^ 2 + 2 * k by omega,
-            show ((u - k : ℕ) : ℤ) = u - k by exact_mod_cast (Nat.cast_sub hku)]
+      · have e1 : (u - k + 1) ^ 2 = (u - k) ^ 2 + 2 * (u - k) + 1 := by ring
+        have e2 : 2 * (u - k) = 2 * u - 2 * k := by omega
         omega
-      · nlinarith
-      · nlinarith [Nat.sub_le u k]
-      · nlinarith [show u - k + 1 ≤ u by omega]
+      · omega
+      · exact sq_le_of_le (Nat.sub_le u k)
+      · exact sq_le_of_le (by omega)
   · obtain ⟨k, hk⟩ := hod
     -- `n - u^2 = 2k+1`; take `x = u`, `y = k`, `z = k+1`.
+    have hn : n = u ^ 2 + (2 * k + 1) := by omega
     have hku : k + 1 ≤ u := by omega
     refine ⟨u, k, k + 1, ?_, key u (by omega), key k ?_, key (k + 1) ?_⟩
-    · have h : n + (k + 1) ^ 2 = u ^ 2 + k ^ 2 := by nlinarith
+    · have e1 : (k + 1) ^ 2 = k ^ 2 + 2 * k + 1 := by ring
       omega
-    · nlinarith
-    · nlinarith
+    · exact sq_le_of_le (by omega)
+    · exact sq_le_of_le hku
 
 #print axioms erdos_1148.variants.weaker
 
