@@ -24,3 +24,13 @@ formalized — not new mathematics.
   (`propext`, `Classical.choice`, `Quot.sound`; audited in CI).
 - `comparator.json`, `formalization.yaml` — submission packaging (draft,
   not submitted).
+
+## Main statement: exact residual (`MainReduction.lean`)
+
+The main `≤ n` statement is **not** proved here (Chojecki 2026, via Duke-type
+equidistribution; Lean formalisation elsewhere). `MainReduction.lean` proves
+unconditionally that, with `r = n - ⌊√n⌋^2`, every `n` with `r % 4 ≠ 2` has a
+bounded representation by explicit construction, that in the residual class
+`r % 4 = 2` any bounded representation must have `x, y < ⌊√n⌋`, and hence that
+the main statement is equivalent to its restriction to `r % 4 = 2`. The
+residual is stated, not discharged — no conditional result is dressed as a solve.
