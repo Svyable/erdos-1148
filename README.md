@@ -1,0 +1,26 @@
+# Erdős Problem 1148 — weaker variant
+
+Proves `Erdos1148.erdos_1148.variants.weaker` from
+[formal-conjectures](https://github.com/google-deepmind/formal-conjectures)
+(`FormalConjectures/ErdosProblems/1148.lean`, statement byte-identical,
+fetched 2026-12-11):
+
+> Every natural `n` can be written as `n = x^2 + y^2 - z^2` with
+> `x^2, y^2, z^2 ≤ n + 2√n`.
+
+This is the weaker form reported as "obvious" in [Va99] (Various, *Some of
+Paul's favorite problems*, Budapest, July 1999). The proof is elementary:
+parity cases on `n - ⌊√n⌋^2` (see `Solution.lean`).
+
+**Scope:** this does *not* prove the main problem (bound `≤ n` for all large
+`n`), settled by Chojecki (2026) and formalized elsewhere
+(plby/lean-proofs, linked from formal-conjectures). Classical result,
+formalized — not new mathematics.
+
+## Layout (Palomar-style)
+
+- `Challenge.lean` — statement + definition, `sorry` body.
+- `Solution.lean` — the proof, zero sorry, standard axioms only
+  (`propext`, `Classical.choice`, `Quot.sound`; audited in CI).
+- `comparator.json`, `formalization.yaml` — submission packaging (draft,
+  not submitted).

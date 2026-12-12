@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+# DRAFT — not submitted. Fill in repository/commit once Sven taps the
+# Palomar submission.
+version: "v0.4"
+
+project:
+  name: "Erdős Problem 1148 (weaker variant): n = x^2 + y^2 - z^2 with max(x^2,y^2,z^2) ≤ n + 2√n"
+  description: >-
+    Lean 4 formalization of the weaker variant of Erdős Problem 1148 as
+    stated in google-deepmind/formal-conjectures
+    (FormalConjectures/ErdosProblems/1148.lean, erdos_1148.variants.weaker):
+    every natural number n can be written as x^2 + y^2 - z^2 with
+    x^2, y^2, z^2 ≤ n + 2√n. This is the form reported as "obvious" in
+    [Va99]; the proof is elementary (parity cases around ⌊√n⌋). It does
+    not prove the main problem with bound ≤ n (Chojecki 2026, formalized
+    elsewhere). Classical result, formalized — not new mathematics.
+  authors:
+    - "Sven Hardy Benson"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Sven Hardy Benson"
+
+classification:
+  arxiv: ["math.NT"]
+  msc2020: ["11D09"]
+
+sources:
+  - title: "Some of Paul's favorite problems. Booklet produced for the conference 'Paul Erdős and his mathematics', Budapest, July 1999"
+    authors:
+      - "Various"
+    id: "Va99"
+    type: "booklet"
+    location: "Budapest, July 1999"
+    relationship: "formalizes"
+    note: "Reports the weaker bound n + 2√n form as 'obvious' (per formal-conjectures 1148.lean)."
+    author_endorsement: "n/a"

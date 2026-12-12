@@ -1,0 +1,88 @@
+/-
+  Erdős Problem 1148, variant `weaker` — Solution.
+
+  Proves `Erdos1148.erdos_1148.variants.weaker`, with statement and
+  definition identical to `Challenge.lean` / formal-conjectures
+  `FormalConjectures/ErdosProblems/1148.lean` (main, fetched 2026-12-11):
+  every natural `n` is `x^2 + y^2 - z^2` with `x^2, y^2, z^2 ≤ n + 2√n`.
+
+  Proof (the "obvious" argument reported in [Va99]). Let `u = ⌊√n⌋` and
+  `r = n - u^2 ∈ [0, 2u]`. It suffices to get each square `≤ n + 2u`,
+  since `u ≤ √n`.
+
+  - `r = 0`: `(x, y, z) = (u, 0, 0)`.
+  - `r = 2k + 1` odd: `(x, y, z) = (u, k, k + 1)`, using
+    `(k+1)^2 - k^2 = 2k + 1 = r` and `k + 1 ≤ u`.
+  - `r = 2k` even, `k ≥ 1`: `(x, y, z) = (u + 1, u - k, u - k + 1)`,
+    using `(u+1)^2 - ((u-k+1)^2 - (u-k)^2) = (u+1)^2 - (2(u-k)+1) = n`
+    and `(u+1)^2 = n + 2(u-k) + 1 ≤ n + 2u - 1`.
+
+  Classical elementary result; no new mathematics claimed. Scope: this
+  is the weaker all-`n` variant only, not the main `≤ n` problem.
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.NormCast
+public import Mathlib.Tactic.PushCast
+
+@[expose] public section
+
+namespace Erdos1148
+
+/--
+The weaker property: $n = x^2 + y^2 - z^2$ such that $\max(x^2, y^2, z^2) \leq n + 2\sqrt{n}$.
+-/
+def erdos_1148_weaker_prop (n : ℕ) : Prop :=
+  ∃ x y z : ℕ, n = x ^ 2 + y ^ 2 - z ^ 2 ∧
+    (x ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n ∧
+    (y ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n ∧
+    (z ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n
+
+/--
+[Va99] reports this is 'obvious' if we replace $\leq n$ with $\leq n+2\sqrt{n}$.
+-/
+theorem erdos_1148.variants.weaker : ∀ n, erdos_1148_weaker_prop n := by
+  intro n
+  set u := Nat.sqrt n with hu
+  have hu2 : u ^ 2 ≤ n := Nat.sqrt_le n
+  have hlt : n < (u + 1) ^ 2 := Nat.lt_succ_sqrt n
+  have hr : n - u ^ 2 ≤ 2 * u := by nlinarith
+  -- A natural bound `k ^ 2 ≤ n + 2 * u` gives the real bound, since `u ≤ √n`.
+  have key : ∀ k : ℕ, k ^ 2 ≤ n + 2 * u → (k ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n := by
+    intro k hk
+    have husqrt : (u : ℝ) ≤ Real.sqrt n := by
+      rw [Real.le_sqrt (Nat.cast_nonneg u)]
+      exact_mod_cast hu2
+    have hcast : ((k ^ 2 : ℕ) : ℝ) ≤ n + 2 * u := by exact_mod_cast hk
+    push_cast at hcast ⊢
+    linarith
+  rcases Nat.even_or_odd (n - u ^ 2) with hev | hod
+  · rcases eq_or_ne (n - u ^ 2) 0 with h0 | h0
+    · refine ⟨u, 0, 0, ?_, key u (by omega), key 0 (by simp), key 0 (by simp)⟩
+      omega
+    · obtain ⟨k, hk⟩ := hev
+      -- `n - u^2 = 2k` with `k ≥ 1`; take `x = u+1`, `y = u-k`, `z = u-k+1`.
+      have hk1 : 1 ≤ k := by omega
+      have hku : k ≤ u := by omega
+      refine ⟨u + 1, u - k, u - k + 1, ?_, key _ ?_, key _ ?_, key _ ?_⟩
+      · have h : n + (u - k + 1) ^ 2 = (u + 1) ^ 2 + (u - k) ^ 2 := by
+          nlinarith [show (n : ℤ) = u ^ 2 + 2 * k by omega,
+            show ((u - k : ℕ) : ℤ) = u - k by exact_mod_cast (Nat.cast_sub hku)]
+        omega
+      · nlinarith
+      · nlinarith [Nat.sub_le u k]
+      · nlinarith [show u - k + 1 ≤ u by omega]
+  · obtain ⟨k, hk⟩ := hod
+    -- `n - u^2 = 2k+1`; take `x = u`, `y = k`, `z = k+1`.
+    have hku : k + 1 ≤ u := by omega
+    refine ⟨u, k, k + 1, ?_, key u (by omega), key k ?_, key (k + 1) ?_⟩
+    · have h : n + (k + 1) ^ 2 = u ^ 2 + k ^ 2 := by nlinarith
+      omega
+    · nlinarith
+    · nlinarith
+
+#print axioms erdos_1148.variants.weaker
+
+end Erdos1148
