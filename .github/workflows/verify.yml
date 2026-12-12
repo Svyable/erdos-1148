@@ -27,7 +27,7 @@ jobs:
       - name: Audit sorries and axioms
         run: |
           set -o pipefail
-          lake env lean Solution.lean | tee axioms.txt
+          lake env lean Solution.lean MainReduction.lean | tee axioms.txt
           if grep -q "declaration uses 'sorry'" axioms.txt; then
             echo "SORRY found in audited path"; exit 1
           fi
