@@ -11,7 +11,7 @@
   since `u ≤ √n`.
 
   - `r = 0`: `(x, y, z) = (u, 0, 0)`.
-  - `r = 2k + 1` odd: `(x, y, z) = (u, k, k + 1)`, using
+  - `r = 2k + 1` odd: `(x, y, z) = (u, k + 1, k)`, using
     `(k+1)^2 - k^2 = 2k + 1 = r` and `k + 1 ≤ u`.
   - `r = 2k` even, `k ≥ 1`: `(x, y, z) = (u + 1, u - k, u - k + 1)`,
     using `(u+1)^2 - ((u-k+1)^2 - (u-k)^2) = (u+1)^2 - (2(u-k)+1) = n`
@@ -49,16 +49,15 @@ theorem erdos_1148.variants.weaker : ∀ n, erdos_1148_weaker_prop n := by
   have hlt : n < (u + 1) ^ 2 := by
     have h := Nat.lt_succ_sqrt n
     rw [← hu] at h
-    have hexp : (u + 1) ^ 2 = (u + 1) * (u + 1) := by ring
-    omega
+    simpa [pow_two] using h
   have hexp : (u + 1) ^ 2 = u ^ 2 + 2 * u + 1 := by ring
   have hr : n - u ^ 2 ≤ 2 * u := by omega
   -- A natural bound `k ^ 2 ≤ n + 2 * u` gives the real bound, since `u ≤ √n`.
   have key : ∀ k : ℕ, k ^ 2 ≤ n + 2 * u → (k ^ 2 : ℝ) ≤ n + 2 * Real.sqrt n := by
     intro k hk
     have husqrt : (u : ℝ) ≤ Real.sqrt n := by
-      rw [Real.le_sqrt (by exact_mod_cast Nat.zero_le n)]
-      exact_mod_cast hu2
+      rw [Real.le_sqrt (Nat.cast_nonneg u)]
+      exact ⟨by exact_mod_cast hu2, Nat.cast_nonneg n⟩
     have hcast : ((k ^ 2 : ℕ) : ℝ) ≤ n + 2 * u := by exact_mod_cast hk
     push_cast at hcast ⊢
     linarith
@@ -83,14 +82,15 @@ theorem erdos_1148.variants.weaker : ∀ n, erdos_1148_weaker_prop n := by
       · exact sq_le_of_le (Nat.sub_le u k)
       · exact sq_le_of_le (by omega)
   · obtain ⟨k, hk⟩ := hod
-    -- `n - u^2 = 2k+1`; take `x = u`, `y = k`, `z = k+1`.
+    -- `n - u^2 = 2k+1`; take `x = u`, `y = k+1`, `z = k`, so
+    -- `y^2 - z^2 = 2k+1 = n - u^2`.
     have hn : n = u ^ 2 + (2 * k + 1) := by omega
     have hku : k + 1 ≤ u := by omega
-    refine ⟨u, k, k + 1, ?_, key u (by omega), key k ?_, key (k + 1) ?_⟩
+    refine ⟨u, k + 1, k, ?_, key u (by omega), key (k + 1) ?_, key k ?_⟩
     · have e1 : (k + 1) ^ 2 = k ^ 2 + 2 * k + 1 := by ring
       omega
-    · exact sq_le_of_le (by omega)
     · exact sq_le_of_le hku
+    · exact sq_le_of_le (by omega)
 
 #print axioms erdos_1148.variants.weaker
 
