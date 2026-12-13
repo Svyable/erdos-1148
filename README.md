@@ -34,3 +34,8 @@ bounded representation by explicit construction, that in the residual class
 `r % 4 = 2` any bounded representation must have `x, y < ⌊√n⌋`, and hence that
 the main statement is equivalent to its restriction to `r % 4 = 2`. The
 residual is stated, not discharged — no conditional result is dressed as a solve.
+
+## License
+
+Apache License 2.0 — see `LICENSE`. Attribution and license scope
+for copied/ported material: see `NOTICE.md`.
